@@ -2,6 +2,7 @@
 import '@fontsource-variable/manrope/index.css'
 import '@fontsource/ibm-plex-mono/400.css'
 import './style.css'
+import Search from './Search.astro'
 import {services} from './services'
 const {title,description}=Astro.props
 ---
@@ -30,7 +31,7 @@ const {title,description}=Astro.props
 <a href={url} aria-current={Astro.url.pathname===url?'page':undefined}><Icon aria-hidden="true"/><span>{title}<small>{summary}</small></span></a>)}</div>
 </section>
 </Fragment>)}
-</div></div></div><a href="/about/" aria-current={Astro.url.pathname==="/about/"?"page":undefined}>About us</a><a href="/#faq">FAQ</a></nav>
+</div></div></div><a href="/about/" aria-current={Astro.url.pathname==="/about/"?"page":undefined}>About us</a><a href="/#faq">FAQ</a></nav><Search/>
 <a class="pill dark" href="/contact/" aria-current={Astro.url.pathname==="/contact/"?"page":undefined}>Contact us</a>
 <button id="menu" aria-controls="nav" aria-expanded="false">Menu</button>
 </div></header>
@@ -65,6 +66,7 @@ const {title,description}=Astro.props
 </footer>
 <script src="./site.ts"></script>
 </body></html>
+
 
 
 

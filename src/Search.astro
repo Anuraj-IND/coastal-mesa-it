@@ -1,0 +1,124 @@
+---
+import {Search} from '@lucide/astro'
+---
+<div class="lookup" role="search">
+  <button id="open-search" aria-label="Search site" aria-expanded="false" aria-controls="search-field"><Search/></button>
+  <div id="search-field">
+    <label for="query"><Search aria-hidden="true"/></label>
+    <input type="search" id="query" placeholder="Search services" autocomplete="off" maxlength="100"
+      role="combobox" aria-label="Search services and pages" aria-controls="matches" aria-expanded="false" aria-autocomplete="list"/>
+    <button id="close-search" aria-label="Close search">Close</button>
+    <div id="results" hidden>
+      <div id="result-label" role="status"></div>
+      <div id="matches" role="listbox" aria-label="Search results"></div>
+    </div>
+  </div>
+</div>
+<style>
+.lookup{position:relative}
+#search-field{display:flex;align-items:center;border:1px solid #b9c9e4;background:white;border-radius:25px;padding:0 14px;gap:9px}
+#search-field:focus-within{outline:2px solid var(--blue);outline-offset:1px}
+label,button{display:grid;place-items:center;color:var(--muted)}
+input{background:transparent;outline:none;border:none;padding:0;color:var(--ink);font:500 15px 'Manrope Variable',sans-serif;width:clamp(120px,11vw,205px);height:41px}
+input::placeholder{color:#536380}
+#open-search,#close-search{display:none}
+#results{position:absolute;top:calc(100% + 12px);right:0;background:white;border:1px solid var(--line);width:405px;border-radius:16px;box-shadow:0 20px 55px #0718372b;padding:12px;overflow:auto;max-height:min(520px,70dvh);overscroll-behavior:contain}
+#result-label{padding:7px 11px 10px;color:var(--muted);font-size:14px}
+#matches :global(a){display:block;padding:11px;border-radius:9px;font-size:15px;font-weight:650}
+#matches :global(a[aria-selected=true]),#matches :global(a:hover){background:var(--ice);color:var(--blue)}
+#matches :global(small){display:block;color:var(--muted);font-size:13px;font-weight:450;margin-top:3px}
+@media(max-width:1050px){
+ .lookup{position:static}
+ #open-search,#close-search{display:grid;width:40px;height:40px}
+ #search-field{display:none;position:absolute;z-index:3;inset:12px 5%;padding-right:3px}
+ #close-search{width:54px;font-size:14px;color:var(--blue)}
+ .lookup.active #search-field{display:flex}
+ input{flex:1;min-width:0;font-size:16px}
+ #results{width:100%;top:calc(100% + 10px);max-height:calc(100dvh - 100px)}
+}
+@media(max-width:820px){.lookup{margin-left:auto}.lookup + :global(.dark){margin-left:3px}}
+</style>
+<script>
+ import {search} from './search'
+ const root=document.querySelector<HTMLElement>('.lookup')!
+ const input=root.querySelector<HTMLInputElement>('#query')!
+ const open=root.querySelector<HTMLButtonElement>('#open-search')!
+ const panel=root.querySelector<HTMLElement>('#results')!
+ const matches=root.querySelector<HTMLElement>('#matches')!
+ const label=root.querySelector<HTMLElement>('#result-label')!
+ // Reuse the server-rendered catalogue so new services are searchable automatically.
+ const pages=[
+   ...Array.from(document.querySelectorAll<HTMLAnchorElement>('.options a,.domain-head a'),a=>({
+     title:a.querySelector('.desktop-title,span')!.firstChild!.textContent!,
+     url:a.pathname,
+     summary:a.querySelector('small')?.textContent||a.parentElement!.querySelector('p')!.textContent!
+   })),
+   {title:'About us',url:'/about/',summary:'About Coastal Mesa IT'},
+   {title:'Contact us',url:'/contact/',summary:'Email and project enquiries'},
+   {title:'FAQ',url:'/#faq',summary:'Frequently asked questions'},
+   {title:'All services',url:'/#services',summary:'Browse our service categories'},
+   {title:'Home',url:'/',summary:'Coastal Mesa IT'}
+ ]
+ let selected=-1
+ function close(restore=false){
+   const compact=root.classList.contains('active')
+   root.classList.remove('active')
+   panel.hidden=true
+   open.setAttribute('aria-expanded','false')
+   input.setAttribute('aria-expanded','false')
+   input.removeAttribute('aria-activedescendant')
+   if(restore&&compact)open.focus()
+ }
+ function render(){
+   const query=input.value.trim()
+   const list=query?search(pages,query):pages.filter(p=>['soc','department-agents','microsoft-365','web-development'].includes(p.url.split('/')[3]))
+   selected=-1
+   input.removeAttribute('aria-activedescendant')
+   panel.hidden=false
+   input.setAttribute('aria-expanded','true')
+   label.textContent=!query?'Suggested services':list.length?'Best matches':'No matches. Try a shorter term or browse all services.'
+   matches.replaceChildren()
+   for(const page of list.length?list:pages.filter(p=>p.url==='/#services')){
+     const link=document.createElement('a')
+     link.id='match-'+matches.childElementCount
+     link.href=page.url
+     link.tabIndex=-1
+     link.setAttribute('role','option')
+     link.setAttribute('aria-selected','false')
+     link.textContent=page.title
+     const summary=document.createElement('small')
+     summary.textContent=page.summary
+     link.append(summary)
+     matches.append(link)
+   }
+   panel.scrollTop=0
+ }
+ open.onclick=()=>{
+   root.classList.add('active')
+   open.setAttribute('aria-expanded','true')
+   input.focus()
+ }
+ root.querySelector('#close-search')!.addEventListener('click',()=>close(true))
+ input.oninput=input.onfocus=render
+ input.onclick=()=>{if(panel.hidden)render()}
+ input.onkeydown=e=>{
+   if(e.isComposing)return
+   if(e.key==='Escape'){e.preventDefault();close(true);return}
+   if(!['Enter','ArrowDown','ArrowUp'].includes(e.key))return
+   e.preventDefault()
+   if(panel.hidden)render()
+   const links=Array.from(matches.querySelectorAll('a'))
+   if(e.key==='Enter'){links[Math.max(0,selected)]?.click();return}
+   selected=e.key==='ArrowDown'?(selected+1)%links.length:selected<=0?links.length-1:selected-1
+   links.forEach((link,i)=>link.setAttribute('aria-selected',String(i===selected)))
+   input.setAttribute('aria-activedescendant',links[selected].id)
+   links[selected].scrollIntoView({block:'nearest',behavior:'instant'})
+ }
+ matches.onclick=()=>close()
+ for(const event of ['pointerdown','focusin'])document.addEventListener(event,e=>{
+   if(!root.contains(e.target as Node))close()
+ })
+ document.querySelector('.drop')!.addEventListener('pointerenter',()=>{if(innerWidth>820)close()})
+ matchMedia('(max-width:1050px)').onchange=()=>close()
+</script>
+

@@ -65,7 +65,7 @@ document.addEventListener('click',e=>{
 })
 document.addEventListener('focusin',e=>{
  if(!drop.contains(e.target as Node))dropdown(false)
- if(!header.contains(e.target as Node))toggle(false)
+ if(!header.contains(e.target as Node)||(e.target as Element).closest('.lookup'))toggle(false)
  if(panel.contains(e.target as Node)) {pinned=true;clearTimeout(closeTimer)}
 })
 document.addEventListener('keydown',e=>{
@@ -74,3 +74,4 @@ document.addEventListener('keydown',e=>{
  else if(expanded(menu)){toggle(false);menu.focus()}
 })
 mobile.onchange=()=>toggle(false)
+
