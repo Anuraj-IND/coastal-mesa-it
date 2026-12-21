@@ -1,0 +1,17 @@
+---
+import Layout from '../Layout.astro'
+import {services} from '../services'
+import Banners from '../Banners.astro'
+---
+<Layout title="CMIT" description="Managed cybersecurity, Microsoft security and local AI agents for your business.">
+<Banners/><section class="light" id="services"><div class="wrap block">
+<div class="label">Expertise</div><h2>Our services</h2>
+<div class="grid">{services.map(s=><a href={s.url}><svg viewBox="0 0 24 24"><path d={s.path}/></svg><h3>{s.title}</h3><p>{s.desc}</p></a>)}</div>
+</div></section>
+<section id="faq"><div class="wrap block split"><h2>FAQ</h2><div>
+{[["Can an AI agent run locally?","Yes. We can build an agent to run on your infrastructure, with access limited to the files and systems its department needs."],["Do you support existing Microsoft 365 setups?","Yes. We can review your current setup, strengthen sign-in and email protection, and manage security across your devices."],["Where should we start?","Tell us which systems you use and what you want to improve. We can start with a security review or a single workflow your team wants to automate."]].map(([q,a])=><details><summary>{q}</summary><p>{a}</p></details>)}
+</div></div></section>
+</Layout>
+
+
+

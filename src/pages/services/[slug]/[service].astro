@@ -1,0 +1,26 @@
+---
+import Layout from '../../../Layout.astro'
+import {services} from '../../../services'
+export function getStaticPaths(){
+ return services.flatMap(domain=>domain.items.map(item=>({
+  params:{slug:domain.slug,service:item.slug},props:{domain,item}
+ })))
+}
+const {domain,item}=Astro.props
+const Icon=item.Icon
+---
+<Layout title={item.title} description={item.summary}>
+<section class="hero detail individual"><div class="wrap block">
+<a class="label" href={domain.url}>{domain.title}</a>
+<Icon aria-hidden="true"/>
+<h1>{item.title}</h1><p>{item.summary}</p>
+<a class="pill" href={"/contact/?service=" + encodeURIComponent(item.title)}>Discuss this service</a>
+</div></section>
+<section class="light"><div class="wrap block split">
+<div><div class="label">How we help</div><p class="scope">{item.scope}</p></div>
+<article><div class="label">In practice</div><p class="scope">{item.example}</p></article>
+</div></section>
+<div class="wrap block"><a class="label" href={domain.url}>More in {domain.title}</a>
+<ul>{domain.items.filter(other=>other.slug!==item.slug).map(other=><li><a class="row" href={other.url}>{other.title}<svg><use href="#arrow"/></svg></a></li>)}</ul></div>
+</Layout>
+

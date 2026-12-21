@@ -1,0 +1,23 @@
+---
+import Layout from '../../Layout.astro'
+import {services} from '../../services'
+export function getStaticPaths(){
+ return services.map((s,i)=>({params:{slug:s.slug},props:{s,next:services[(i+1)%services.length]}}))
+}
+const {s,next}=Astro.props
+---
+<Layout title={s.title} description={s.desc}>
+<section class="hero detail"><div class="wrap block">
+<a class="label" href="/#services">All services</a>
+<svg viewBox="0 0 24 24"><path d={s.path}/></svg>
+<h1>{s.title}</h1><p>{s.desc}</p>
+<a class="pill" href={"/contact/?service=" + encodeURIComponent(s.title)}>Talk to us</a>
+</div></section>
+<section class="light"><div class="wrap block split">
+<div><div class="label">What’s included</div><ul>{s.items.map(item=><li><a class="row" href={item.url}>{item.title}<svg><use href="#arrow"/></svg></a></li>)}</ul></div>
+<article><div class="label">In practice</div><h2>{s.example[0]}</h2><p>{s.example[1]}</p></article>
+</div></section>
+<div class="wrap block"><div class="label">Next service</div><a class="next" href={next.url}>{next.title}</a></div>
+</Layout>
+
+

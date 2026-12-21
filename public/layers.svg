@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 530" fill="none">
+<defs><linearGradient id="fade"><stop stop-color="black"/><stop offset=".22" stop-color="white"/></linearGradient><mask id="mask"><rect width="740" height="530" fill="url(#fade)"/></mask>
+ <linearGradient id="top" x2=".8" y2="1">
+ <stop stop-color="#8be9ff" stop-opacity=".85"/><stop offset=".42" stop-color="#377cff" stop-opacity=".78"/><stop offset="1" stop-color="#0b39ca" stop-opacity=".82"/>
+ </linearGradient>
+ <linearGradient id="edge">
+ <stop stop-color="#5eb9ff"/><stop offset=".48" stop-color="#153cdb"/><stop offset=".5" stop-color="#acefff"/><stop offset=".54" stop-color="#0d45ef"/><stop offset="1" stop-color="#368fff"/>
+ </linearGradient>
+ <pattern id="grid" width="44" height="25" patternUnits="userSpaceOnUse"><path d="M0 0 44 25M0 25 44 0" stroke="#b4eaff" opacity=".38" stroke-width=".65"/></pattern>
+ <g id="plate" stroke="#a6e6ff" stroke-width="1.1" stroke-linejoin="round">
+ <path d="M-204 0v12L0 128 204 12V0L0 116Z" fill="url(#edge)"/>
+ <path d="M-204 0 0-116 204 0 0 116Z" fill="url(#top)"/>
+ <path d="M-204 0 0-116 204 0 0 116Z" fill="url(#grid)" stroke="white"/>
+ <path d="M-173 0 0-98 173 0 0 98Z" stroke-opacity=".6"/>
+ <path d="m-178 20 19 11m6 3 8 5m5 3 8 5" stroke="white" stroke-width="3"/>
+ </g>
+ <g id="paths" stroke="#70cfff">
+ <path d="M0 0 150-85H250L440-193M0 12 155-76H260L494-208M0-12 140-92V-130L266-201M0 33 100-23H169L195-38H252L495-175M0 46 113-17H200L435 115M0 54 109-8H178L331 79H410"/>
+ <g fill="#bcfaff"><circle cx="266" cy="-201" r="3"/><circle cx="410" cy="79" r="3"/><circle cx="195" cy="-38" r="3"/><circle cx="260" cy="-76" r="3"/></g>
+ </g>
+</defs>
+<g mask="url(#mask)"><g transform="translate(381 255)">
+ <g opacity=".55"><use href="#paths" transform="translate(105 38)"/><use href="#paths" transform="translate(-66 0) scale(-1 .91)"/><use href="#paths" transform="translate(-44 80) scale(-1 -.8)"/></g>
+ <use href="#plate" y="86" opacity=".75"/>
+ <use href="#plate" y="26" opacity=".93"/>
+ <use href="#plate" y="-34"/>
+ <path d="M-204-34V86M204-34V86M0 82V202M-102 24V144M102 24V144" stroke="#8cdeff" stroke-dasharray="3 5"/>
+ <g transform="translate(0 -40) matrix(1 .56 -1 .56 0 0)" stroke="white" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M0-65Q31-40 57-39V-6Q56 35 0 66Q-56 35-57-6V-39Q-31-40 0-65Z" fill="#204be7" fill-opacity=".78"/>
+ <path d="m-23-2 17 17 31-35" stroke-width="8"/>
+ </g>
+</g></g></svg>
+

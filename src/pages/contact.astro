@@ -1,0 +1,54 @@
+---
+import Layout from '../Layout.astro'
+import {services} from '../services'
+---
+<Layout title="Contact us" description="Prepare a project enquiry for Coastal Mesa IT.">
+  <section class="company-intro">
+    <div class="wrap block">
+      <div class="label">Coastal Mesa IT</div>
+      <h1>Contact us</h1>
+      <p>Tell us what you want to protect, automate or build.</p>
+    </div>
+  </section>
+  <section class="light">
+    <div class="wrap block split enquiry">
+      <div>
+        <div class="label">Project enquiries</div>
+        <h2>Email CMIT</h2>
+        <p>Choose a service and describe the problem you’re trying to solve. Include the tools you use and any deadlines.</p>
+        <p>Leave out passwords, customer records and sensitive security details.</p>
+        <p class="notice">This preview has no connected inbox. You can prepare and copy an enquiry here. Nothing is sent.</p>
+      </div>
+      <form id="draft">
+        <label for="topic">Service</label>
+        <select id="topic">
+          <option>General enquiry</option>
+          {services.map(s=><optgroup label={s.title}><option>{s.title}</option>{s.items.map(item=><option>{item.title}</option>)}</optgroup>)}
+        </select>
+        <label for="message">Project details</label>
+        <textarea id="message" required rows="6"></textarea>
+        <button class="pill" type="submit">Copy email draft</button>
+        <output aria-live="polite"></output>
+      </form>
+    </div>
+  </section>
+</Layout>
+<script>
+ const topic=document.querySelector<HTMLSelectElement>('#topic')!
+ const selected=new URLSearchParams(location.search).get('service')
+ if([...topic.options].some(option=>option.value===selected)) topic.value=selected!
+ const form=document.querySelector<HTMLFormElement>('#draft')!
+ const status=form.querySelector('output')!
+ const details=form.querySelector('textarea')!
+ form.oninput=()=>{status.textContent=''}
+ form.onsubmit=async event=>{
+   event.preventDefault()
+   const draft='Subject: '+topic.value+'\n\nHello CMIT,\n\n'+details.value.trim()
+   try{
+     await navigator.clipboard.writeText(draft)
+     status.textContent='Draft copied.'
+   }catch{
+     status.textContent=draft
+   }
+ }
+</script>

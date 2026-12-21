@@ -1,0 +1,111 @@
+---
+import {services} from './services'
+const featured = [
+  ['department-agents','Cybersecurity and','AI automation','We secure your systems, build local AI agents for each department and train your team to use them safely','Department AI agents',0],
+  ['soc','24/7 security','operations center','Our analysts review alerts day and night and escalate suspicious activity to your team','24/7 SOC monitoring',-27],
+  ['microsoft-365','Microsoft 365','security','Protect company email, accounts and shared files with policies tailored to your workforce','Microsoft 365 security',12],
+  ['agent-access','AI agent','permissions','Decide which files an agent can read and which actions need a person’s approval','Agent access controls',35],
+  ['disaster-recovery','Backup and','disaster recovery','Test your backups and plan which systems to restore first after an outage','Recovery planning',-32],
+  ['virtual-ciso','Virtual CISO','services','Get a security roadmap and regular risk reviews from a part-time security leader','Virtual CISO support',22],
+  ['web-development','Websites and','web applications','Build a responsive site or a custom application that connects to your business tools','Web development',-12]
+] as const
+const items=services.flatMap(domain=>domain.items)
+---
+<section class="banner" aria-label="Featured services" aria-roledescription="carousel">
+  <div class="wrap">
+    <div class="features">
+      {featured.map(([id,line,accent,copy,link,hue],i)=>{
+        const {Icon,url}=items.find(item=>item.slug===id)!
+        return <a href={url} class="feature" aria-hidden={i!==0?'true':'false'} tabindex={i===0?0:-1}>
+          <div class="label">Coastal Mesa IT</div>
+          <h1>{line}<br/><span>{accent}</span></h1>
+          <p>{copy}</p>
+          <strong>{link}</strong>
+          <div class="platform" style={'filter:hue-rotate('+hue+'deg)'} aria-hidden="true"><Icon/></div>
+        </a>
+      })}
+    </div>
+    <div class="rotation" role="group" aria-label="Choose a banner">
+      {featured.map((slide,i)=><button aria-label={slide[4]} aria-pressed={i===0?'true':'false'}></button>)}
+    </div>
+  </div>
+</section>
+<script>
+ const region=document.querySelector<HTMLElement>('.banner')!
+ const links=[...region.querySelectorAll<HTMLAnchorElement>('.feature')]
+ const dots=[...region.querySelectorAll<HTMLButtonElement>('.rotation button')]
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ let index=0,timer=0
+ function show(n:number){
+   index=(n+links.length)%links.length
+   links.forEach((link,i)=>{
+     link.setAttribute('aria-hidden',String(i!==index))
+     link.tabIndex=i===index?0:-1
+     dots[i].setAttribute('aria-pressed',String(i===index))
+   })
+ }
+ function sync(){
+   clearInterval(timer)
+   if(!reduced.matches&&!document.hidden&&!region.querySelector(':focus-visible'))
+     timer=window.setInterval(()=>show(index+1),2000)
+ }
+ dots.forEach((dot,i)=>{
+   dot.onclick=()=>{show(i);sync()}
+   dot.onkeydown=e=>{
+     if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return
+     e.preventDefault()
+     show(index+(e.key==='ArrowLeft'?-1:1))
+     dots[index].focus()
+   }
+ })
+ let start:{x:number,y:number}|undefined
+ region.addEventListener('touchstart',e=>{
+   const touch=e.touches[0]
+   start=e.touches.length===1?{x:touch.clientX,y:touch.clientY}:undefined
+   clearInterval(timer)
+ },{passive:true})
+ region.addEventListener('touchend',e=>{
+   if(start){
+     const dx=e.changedTouches[0].clientX-start.x
+     const dy=e.changedTouches[0].clientY-start.y
+     if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5){
+       if(e.cancelable)e.preventDefault()
+       show(index+(dx<0?1:-1))
+     }
+   }
+   start=undefined
+   sync()
+ },{passive:false})
+ region.addEventListener('touchcancel',()=>{start=undefined;sync()})
+ region.addEventListener('focusin',sync)
+ region.addEventListener('focusout',()=>queueMicrotask(sync))
+ document.addEventListener('visibilitychange',sync)
+ reduced.onchange=sync
+ sync()
+</script><style>
+.banner{color:white;position:relative;overflow:hidden;background:radial-gradient(ellipse at 80% 60%,#1242aa,transparent 53%),#071837}
+.banner .wrap{padding:clamp(42px,4vw,78px) 0 30px}
+.features{display:grid}
+.feature{grid-area:1/1;display:flex;flex-direction:column;align-items:flex-start}
+.feature[aria-hidden=true]{visibility:hidden;pointer-events:none}
+.feature strong{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:18px;font-size:16px}
+.feature:hover strong,.feature:focus-visible strong{text-decoration:underline;text-underline-offset:5px}
+.platform{position:absolute;width:min(50vw,860px);aspect-ratio:740/530;top:50%;left:50%;transform:translateY(-50%);background:url('/platform.svg') center/contain no-repeat}
+.platform :global(svg){position:absolute;top:40.6%;left:51.5%;width:20%;height:auto;transform:translate(-50%,-50%) scaleY(.58) rotate(45deg);stroke-width:1.35}
+.rotation{position:relative;display:flex;width:fit-content;margin:20px 0 0 -8px}
+.rotation button{width:26px;height:36px;display:grid;place-items:center;border-radius:8px}
+.rotation button:before{content:'';width:8px;height:8px;border:1px solid #bad6ff;border-radius:50%}
+.rotation button[aria-pressed=true]:before{background:white;border-color:white}
+.rotation button:hover:before{box-shadow:0 0 0 4px #ffffff20}
+@media(max-width:820px){
+ .banner{background:radial-gradient(ellipse at 50% 74%,#123e99,transparent 55%),#071837}
+ .banner .wrap{padding:36px 0 12px;width:91%}
+ .feature{align-items:center;text-align:center}
+ .banner h1{font-size:clamp(30px,9.6vw,57px);line-height:1.08;margin:17px 0 14px}
+ .banner p{font-size:clamp(15px,3.9vw,17px);line-height:1.5;max-width:36ch;text-wrap:balance}
+ .feature strong{padding-top:16px;font-size:15px;color:#b5dcff}
+ .platform{position:relative;inset:auto;transform:none;width:min(87vw,390px);margin:0 auto -6px}
+ .rotation{margin:0 auto}
+ .rotation button{width:30px;height:44px}
+}
+</style>

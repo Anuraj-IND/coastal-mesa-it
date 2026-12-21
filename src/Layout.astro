@@ -1,0 +1,71 @@
+---
+import '@fontsource-variable/manrope/index.css'
+import '@fontsource/ibm-plex-mono/400.css'
+import './style.css'
+import {services} from './services'
+const {title,description}=Astro.props
+---
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>{title} — Coastal Mesa IT</title><meta name="description" content={description}/>
+</head><body id="top">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></symbol></svg>
+<header><div class="wrap bar">
+<a class="brand" href="/"><i aria-hidden="true"></i>CMIT<span>Coastal<br/>Mesa IT</span></a>
+<nav id="nav" aria-label="Main">
+<a href="/" aria-current={Astro.url.pathname==='/'?'page':undefined}>Home</a>
+<div class="drop">
+<button id="trigger" aria-controls="panel" aria-expanded="false">Services <svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></button>
+<div id="panel" hidden>
+<div class="mega">
+<a class="all" href="/#services">All services <svg><use href="#arrow"/></svg></a>
+{services.map(s=><Fragment>
+<button class="domain" aria-expanded="false" aria-controls={s.slug} data-current={Astro.url.pathname.startsWith(s.url)}>
+<svg viewBox="0 0 24 24"><path d={s.path}/></svg>{s.title}<svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>
+</button>
+<section class="choices" id={s.slug} hidden>
+<div class="domain-head"><a href={s.url}><span class="desktop-title">{s.title}</span><span class="mobile-title">Domain overview</span></a><p>{s.desc}</p></div>
+<div class="options">{s.items.map(({Icon,title,url,summary})=>
+<a href={url} aria-current={Astro.url.pathname===url?'page':undefined}><Icon aria-hidden="true"/><span>{title}<small>{summary}</small></span></a>)}</div>
+</section>
+</Fragment>)}
+</div></div></div><a href="/about/" aria-current={Astro.url.pathname==="/about/"?"page":undefined}>About us</a><a href="/#faq">FAQ</a></nav>
+<a class="pill dark" href="/contact/" aria-current={Astro.url.pathname==="/contact/"?"page":undefined}>Contact us</a>
+<button id="menu" aria-controls="nav" aria-expanded="false">Menu</button>
+</div></header>
+<main><slot/></main>
+<footer>
+  <div class="wrap">
+    <div class="foot-directory">
+      <div class="foot-brand">
+        <a class="brand" href="/" aria-label="Coastal Mesa IT home"><i aria-hidden="true"></i>CMIT<span>Coastal<br/>Mesa IT</span></a>
+        <p>We help teams protect their data, secure Microsoft 365 and automate work with AI.</p>
+      </div>
+      <div class="foot-group">
+        <h3>Services</h3>
+        <div class="foot-services">
+          {services.map(service=><a href={service.url}>{service.title}</a>)}
+          <a class="foot-all" href="/#services">All services <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+      </div>
+      <div class="foot-group">
+        <h3>Company</h3>
+        <a href="/">Home</a>
+        <a href="/about/" aria-current={Astro.url.pathname==="/about/"?"page":undefined}>About us</a>
+        <a href="/#faq">FAQ</a>
+        <a href="/contact/">Contact us</a>
+      </div>
+    </div>
+    <div class="foot-base">
+      <span>© {new Date().getFullYear()} Coastal Mesa IT</span>
+      <a href="#top">Back to top <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    </div>
+  </div>
+</footer>
+<script src="./site.ts"></script>
+</body></html>
+
+
+
+
